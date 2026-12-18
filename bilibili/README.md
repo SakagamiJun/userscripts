@@ -1,6 +1,7 @@
 # Bilibili All-in-One Toolkit
 
-脚本文件：`Bilibili-AllInOne-Toolkit.user.js`（当前版本：`v2.0.4`）  
+脚本文件：[`Bilibili-AllInOne-Toolkit.user.js`](./Bilibili-AllInOne-Toolkit.user.js)（当前版本：`v2.0.4`）  
+一键安装：[点击通过油猴安装](https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/bilibili/Bilibili-AllInOne-Toolkit.user.js)  
 适用站点：`www.bilibili.com/*`、`space.bilibili.com/*`、`t.bilibili.com/*`
 
 ## 一、核心用户需求

@@ -1,6 +1,7 @@
 # 网盘直链下载助手（Pan DirectLink Helper）
 
 脚本文件：[`Pan-DirectLink-Helper.user.js`](./Pan-DirectLink-Helper.user.js)（当前版本：`v1.0.0`）  
+一键安装：[点击通过油猴安装](https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/pan/Pan-DirectLink-Helper.user.js)  
 适用站点：百度网盘、夸克网盘、阿里云盘（具体匹配规则见脚本头部 `@match`）
 
 ## 一、核心功能与支持范围

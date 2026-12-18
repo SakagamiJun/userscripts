@@ -1,10 +1,13 @@
 // ==UserScript==
 // @name         Bilibili All-in-One Toolkit (零依赖事件驱动版)
-// @namespace    SakagamiJun/userscripts
+// @namespace    https://github.com/SakagamiJun/userscripts
 // @version      2.0.4
 // @description  零外部依赖、全事件驱动的B站增强套件：首页防登录刷新、防视频自动暂停与弹窗、未登录无限试用最高画质、Shadow DOM 懒加载精简评论区、0-16x自定义倍速与快捷键。专为性能、安全与AI持续维护设计。
 // @author       SakagamiJun (based on DD1969 & dzj0821)
 // @license      GPL-3.0
+// @homepageURL  https://github.com/SakagamiJun/userscripts
+// @downloadURL  https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/bilibili/Bilibili-AllInOne-Toolkit.user.js
+// @updateURL    https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/bilibili/Bilibili-AllInOne-Toolkit.user.js
 // @match        https://www.bilibili.com/*
 // @match        https://space.bilibili.com/*
 // @match        https://t.bilibili.com/*

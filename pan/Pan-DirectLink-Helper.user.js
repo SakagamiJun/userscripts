@@ -1,10 +1,13 @@
 // ==UserScript==
 // @name         网盘直链下载助手 (零依赖精简重构版)
-// @namespace    SakagamiJun/userscripts
+// @namespace    https://github.com/SakagamiJun/userscripts
 // @version      1.0.0
 // @description  零外部依赖、全事件驱动、Shadow DOM 隔离的网盘直链下载助手：支持百度网盘、夸克网盘、阿里云盘，提供直链获取、Aria2/Motrix JSON-RPC 推送及 Aria2/cURL 命令复制。专为性能、安全与 AI 持续维护设计。
 // @author       SakagamiJun
 // @license      GPL-3.0
+// @homepageURL  https://github.com/SakagamiJun/userscripts
+// @downloadURL  https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/pan/Pan-DirectLink-Helper.user.js
+// @updateURL    https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/pan/Pan-DirectLink-Helper.user.js
 // @match        *://pan.baidu.com/disk/home*
 // @match        *://yun.baidu.com/disk/home*
 // @match        *://pan.baidu.com/disk/main*
