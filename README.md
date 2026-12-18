@@ -8,7 +8,7 @@
 
 | 分类 | 脚本文件 | 当前版本 | 功能简介 | 文档 | 安装 |
 | :--- | :--- | :---: | :--- | :---: | :---: |
-| Bilibili | [`bilibili/Bilibili-AllInOne-Toolkit.user.js`](./bilibili/Bilibili-AllInOne-Toolkit.user.js) | `v2.0.4` | 未登录省心看视频（防暂停/弹窗、无限试用最高画质、懒加载安全评论区）+ 0–16x 自定义倍速与快捷键 | [详细说明](./bilibili/README.md) | [一键安装](https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/bilibili/Bilibili-AllInOne-Toolkit.user.js) |
+| Bilibili | [`bilibili/Bilibili-AllInOne-Toolkit.user.js`](./bilibili/Bilibili-AllInOne-Toolkit.user.js) | `v2.0.5` | 未登录省心看视频（防暂停/弹窗、无限试用最高画质、懒加载安全评论区）+ 0–16x 自定义倍速与快捷键 | [详细说明](./bilibili/README.md) | [一键安装](https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/bilibili/Bilibili-AllInOne-Toolkit.user.js) |
 | 网盘直链 | [`pan/Pan-DirectLink-Helper.user.js`](./pan/Pan-DirectLink-Helper.user.js) | `v1.0.0` | 百度网盘、夸克网盘、阿里云盘直链解析、Aria2 / Motrix JSON-RPC 推送及 Aria2 / cURL 命令复制 | [详细说明](./pan/README.md) | [一键安装](https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/pan/Pan-DirectLink-Helper.user.js) |
 
 ## 安装与使用

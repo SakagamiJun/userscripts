@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilibili All-in-One Toolkit (零依赖事件驱动版)
 // @namespace    https://github.com/SakagamiJun/userscripts
-// @version      2.0.4
+// @version      2.0.5
 // @description  零外部依赖、全事件驱动的B站增强套件：首页防登录刷新、防视频自动暂停与弹窗、未登录无限试用最高画质、Shadow DOM 懒加载精简评论区、0-16x自定义倍速与快捷键。专为性能、安全与AI持续维护设计。
 // @author       SakagamiJun (based on DD1969 & dzj0821)
 // @license      GPL-3.0
@@ -59,7 +59,7 @@ AI MAINTENANCE GUIDE (给后续维护本脚本的 AI 的架构契约)
   // ============================================================================
   // [SECTION 1: CONFIG SCHEMA]
   // ============================================================================
-  const SCRIPT_VERSION = '2.0.4';
+  const SCRIPT_VERSION = '2.0.5';
 
   const CONFIG_SCHEMA = [
     // --- 模块开关 ---
@@ -282,8 +282,12 @@ AI MAINTENANCE GUIDE (给后续维护本脚本的 AI 的架构契约)
 
   const Logger = {
     _prefix: '[BiliToolkit]',
+    _t0: performance.now(),
+    _stamp() {
+      return `+${((performance.now() - this._t0) / 1000).toFixed(2)}s`;
+    },
     info(mod, ...args) {
-      if (Config.get('debugMode')) console.log(`${this._prefix}[${mod}]`, ...args);
+      if (Config.get('debugMode')) console.log(`${this._prefix}[${this._stamp()}][${mod}]`, ...args);
     },
     warn(mod, ...args) {
       console.warn(`${this._prefix}[${mod}]`, ...args);
@@ -553,7 +557,11 @@ AI MAINTENANCE GUIDE (给后续维护本脚本的 AI 的架构契约)
           proto.appendChild = function (child) {
             if (child?.nodeName === 'SCRIPT' && typeof child.src === 'string' && child.src.includes('miniLogin')) {
               ctx.logger.info('antiPauseAndLogin', 'Blocked miniLogin script');
-              return null;
+              // 异步触发 error 事件并返回原节点，避免调用方脚本加载 Promise 干等 ~15s 超时拖慢起播
+              queueMicrotask(() => {
+                try { child.dispatchEvent(new Event('error')); } catch (_) {}
+              });
+              return child;
             }
             return originAppendChild.call(this, child);
           };
@@ -621,22 +629,38 @@ AI MAINTENANCE GUIDE (给后续维护本脚本的 AI 的架构契约)
       if (!ctx.route.isWww) return;
 
       let isUserInteracted = false;
+      let lastInteraction = '';
       let interactionTimer = null;
-      const markInteraction = () => {
+      const clearInteraction = () => {
+        isUserInteracted = false;
+        clearTimeout(interactionTimer);
+      };
+      const markInteraction = (e) => {
+        if (!e || !e.isTrusted) return;
+        if (e.type === 'click') {
+          const target = e.target;
+          if (!target?.closest?.('#bilibili-player, .bpx-player-container')) return;
+          if (target.closest('.bpx-player-toast-wrap, .bpx-player-ending-panel, a[href]')) return;
+        }
         isUserInteracted = true;
+        if (ctx.config.get('debugMode')) {
+          lastInteraction = `${e.type}(target=${e.target?.className || e.target?.tagName || ''})`;
+        }
         clearTimeout(interactionTimer);
         interactionTimer = setTimeout(() => { isUserInteracted = false; }, 600);
       };
 
       document.body.addEventListener('click', markInteraction, true);
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' || e.key === 'k' || e.key === 'K' || e.key === 'MediaPlayPause') markInteraction();
+        if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA' || e.target?.isContentEditable) return;
+        if (e.code === 'Space' || e.key === 'k' || e.key === 'K' || e.key === 'MediaPlayPause') markInteraction(e);
       }, true);
 
       async function patchPlayer() {
         const player = await ctx.dom.waitForElement(() => (win.player?.getMediaInfo ? win.player : null), { timeoutMs: 20000 });
         if (!player || player.__btAntiPausePatched) return;
         player.__btAntiPausePatched = true;
+        ctx.logger.info('antiPauseAndLogin', 'Patched win.player');
 
         const originGetMediaInfo = player.getMediaInfo.bind(player);
         player.getMediaInfo = function () {
@@ -650,12 +674,16 @@ AI MAINTENANCE GUIDE (给后续维护本脚本的 AI 的架构契约)
             ctx.logger.info('antiPauseAndLogin', 'Blocked scripted auto-pause');
             return;
           }
+          ctx.logger.info('antiPauseAndLogin', 'Allowed player.pause:', lastInteraction);
           return originPause.apply(this, args);
         };
       }
 
       patchPlayer();
-      ctx.routeBus.onChange(() => patchPlayer());
+      ctx.routeBus.onChange(() => {
+        clearInteraction();
+        patchPlayer();
+      });
     },
   };
 
@@ -735,19 +763,13 @@ AI MAINTENANCE GUIDE (给后续维护本脚本的 AI 的架构契约)
       patchDefineProperty(win.Object);
       if (Object !== win.Object) patchDefineProperty(Object);
 
-      // 精准延长试用倒计时（30s 排除心跳/上报；60s 仅匹配试用相关回调）
+      // 仅延长画质试用相关倒计时（30s/60s 白名单匹配，避免误伤 getOnline 等非试用定时器）
       const originSetTimeout = win.setTimeout;
       win.setTimeout = function (func, delay, ...rest) {
-        if (delay === 3e4) {
-          const fnStr = typeof func === 'function' ? Function.prototype.toString.call(func) : '';
-          if (!/heartbeat|report|ping/i.test(fnStr)) {
-            ctx.logger.info('unlimitedHighQuality', 'Extended 30s trial timer');
-            delay = 3e8;
-          }
-        } else if (delay === 6e4 && typeof func === 'function') {
+        if ((delay === 3e4 || delay === 6e4) && typeof func === 'function') {
           const fnStr = Function.prototype.toString.call(func);
           if (/endTrial|trial|quality/i.test(fnStr)) {
-            ctx.logger.info('unlimitedHighQuality', 'Extended 60s trial timer');
+            ctx.logger.info('unlimitedHighQuality', `Extended ${delay / 1000}s trial timer`);
             delay = 3e8;
           }
         }

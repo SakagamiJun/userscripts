@@ -1,6 +1,6 @@
 # Bilibili All-in-One Toolkit
 
-脚本文件：[`Bilibili-AllInOne-Toolkit.user.js`](./Bilibili-AllInOne-Toolkit.user.js)（当前版本：`v2.0.4`）  
+脚本文件：[`Bilibili-AllInOne-Toolkit.user.js`](./Bilibili-AllInOne-Toolkit.user.js)（当前版本：`v2.0.5`）  
 一键安装：[点击通过油猴安装](https://github.com/SakagamiJun/userscripts/raw/refs/heads/main/bilibili/Bilibili-AllInOne-Toolkit.user.js)  
 适用站点：`www.bilibili.com/*`、`space.bilibili.com/*`、`t.bilibili.com/*`
 
@@ -50,6 +50,9 @@
 - **`v2.0.4`（修复播放至约 1 分钟后在数秒区间内无限循环）**：
   - 坑点：仅靠劫持 `setTimeout(delay === 3e4)` 无法拦截播放器原型上的 `endTrial()` 结束回调（如 2 倍速下 30s 实播 = 1 分钟视频进度，或非 30s 定时器触发结束），且试用结束后降画质/重弹试用条触发反复点击，导致 DASH 播放器不断回跳到前一个关键帧（GOP 约 4–6 秒）形成死循环。
   - 方案：在 `Object.defineProperty` 中直接静默 `endTrial`；`setTimeout` 延长时避开心跳/上报并兼容 `60s` 试用回调；收紧试用按钮文案过滤（排除到期/结束/登录）；增加单视频最多自动触发 2 次与 15 秒冷却熔断。
+- **`v2.0.5`（修复点进视频偶发卡住约 15 秒才起播、SPA 切视频误放行暂停与 30s 定时器误伤）**：
+  - 坑点：① 拦截 `miniLogin` `<script>` 时直接 `return null` 且未触发 `error` 事件，导致 B 站脚本加载器 Promise 干等约 15 秒超时后才继续执行 `media.play()`；② `Module_AntiPauseAndLogin` 在 `document.body` 上监听所有点击且未校验 `e.isTrusted` 与点击区域，同标签页点击推荐视频标题（`.title`）触发 SPA 跳转时会在 600ms 内放行 B 站自动调用的 `player.pause()`；③ `setTimeout(..., 30000)` 过滤过宽，误伤了 XHR 30s 超时回调与 `e.getOnline()` 等非试用定时器。
+  - 方案：① 拦截 `miniLogin` 时返回原节点并通过 `queueMicrotask` 派发 `error` 事件让加载器立刻失败返回；② 将用户暂停交互限定为播放器容器（`#bilibili-player` / `.bpx-player-container`）内的真实点击（排除 toast、结尾推荐面板与链接）及非输入框快捷键，路由切换时立即清空交互窗口；③ `30s/60s` 定时器统一改为白名单匹配 `endTrial|trial|quality`。
 
 ## 六、致谢与开源协议
 
